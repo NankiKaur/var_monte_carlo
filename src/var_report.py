@@ -59,3 +59,17 @@ def calculate_monte_carlo_var(portfolio_dollar_losses, confidence_levels=[0.95, 
         
     return results
 
+def calculate_expected_shortfall(portfolio_dollar_losses, var_results):
+    """
+    Calculates 1-day Expected Shortfall (CVaR / Conditional VaR) from simulated dollar losses.
+    Expected Shortfall represents the average loss in the worst-case (1 - confidence_level) scenarios.
+    """
+    results = {}
+    for cl, var_dollar in var_results.items():
+        # Extract losses that are greater than or equal to the VaR threshold
+        tail_losses = portfolio_dollar_losses[portfolio_dollar_losses >= var_dollar]
+        results[cl] = np.mean(tail_losses)
+        
+    return results
+
+
