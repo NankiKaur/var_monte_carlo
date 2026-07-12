@@ -46,3 +46,16 @@ def calculate_historical_var(log_returns, weights, initial_portfolio=1000000.0, 
         results[cl] = var_dollar
         
     return results, historical_losses
+
+def calculate_monte_carlo_var(portfolio_dollar_losses, confidence_levels=[0.95, 0.99]):
+    """
+    Calculates 1-day Value at Risk (VaR) from simulated dollar losses.
+    """
+    results = {}
+    for cl in confidence_levels:
+        # VaR is the percentile of the simulated losses
+        var_dollar = np.percentile(portfolio_dollar_losses, cl * 100)
+        results[cl] = var_dollar
+        
+    return results
+
