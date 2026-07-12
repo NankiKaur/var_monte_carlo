@@ -1,6 +1,9 @@
+import os
 import numpy as np
 import pandas as pd
 import scipy.stats as stats
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 def calculate_parametric_var(log_returns, weights, initial_portfolio=1000000.0, confidence_levels=[0.95, 0.99]):
     """
@@ -71,5 +74,43 @@ def calculate_expected_shortfall(portfolio_dollar_losses, var_results):
         results[cl] = np.mean(tail_losses)
         
     return results
+
+def plot_var_distribution(portfolio_dollar_losses, mc_var_results, mc_cvar_results, save_path=None):
+    """
+    Plots a histogram of portfolio scenario dollar losses with 95% and 99% VaR and CVaR markers.
+    """
+    plt.figure(figsize=(11, 6))
+    
+    # Plot histogram of dollar losses
+    sns.histplot(portfolio_dollar_losses, kde=True, color='royalblue', stat='density', alpha=0.6)
+    
+    # Custom colors and styles for confidence levels
+    colors = {0.95: '#ff7f0e', 0.99: '#d62728'}
+    
+    for cl in mc_var_results.keys():
+        var_val = mc_var_results[cl]
+        cvar_val = mc_cvar_results[cl]
+        
+        # Draw vertical lines for VaR and CVaR
+        plt.axvline(var_val, color=colors[cl], linestyle='--', linewidth=2,
+                    label=f'{int(cl*100)}% 1-Day VaR: ${var_val:,.2f}')
+        plt.axvline(cvar_val, color=colors[cl], linestyle=':', linewidth=2,
+                    label=f'{int(cl*100)}% 1-Day CVaR (ES): ${cvar_val:,.2f}')
+        
+    plt.title('Distribution of Portfolio 1-Day Simulated Dollar Losses', fontsize=14, fontweight='bold', pad=15)
+    plt.xlabel('Portfolio Dollar Loss ($)', fontsize=12)
+    plt.ylabel('Probability Density', fontsize=12)
+    plt.grid(True, alpha=0.3, linestyle=':')
+    plt.legend(loc='upper right', fontsize=10)
+    plt.tight_layout()
+    
+    if save_path:
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        plt.savefig(save_path, dpi=300)
+        plt.close()
+        print(f"VaR loss distribution plot saved to {save_path}")
+    else:
+        plt.show()
+
 
 
