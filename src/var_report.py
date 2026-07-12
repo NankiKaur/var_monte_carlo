@@ -112,5 +112,46 @@ def plot_var_distribution(portfolio_dollar_losses, mc_var_results, mc_cvar_resul
     else:
         plt.show()
 
+def plot_fan_chart(paths, save_path=None):
+    """
+    Plots a fan chart showing the percentiles of simulated portfolio value paths over time.
+    """
+    plt.figure(figsize=(11, 6))
+    days = paths.shape[0] - 1
+    time_index = np.arange(days + 1)
+    
+    # Calculate percentiles at each day
+    p5 = np.percentile(paths, 5, axis=1)
+    p25 = np.percentile(paths, 25, axis=1)
+    p50 = np.percentile(paths, 50, axis=1)
+    p75 = np.percentile(paths, 75, axis=1)
+    p95 = np.percentile(paths, 95, axis=1)
+    
+    # Plot standard percentiles
+    plt.plot(time_index, p50, color='navy', linewidth=2, label='Median (50th percentile)')
+    plt.fill_between(time_index, p25, p75, color='royalblue', alpha=0.3, label='25th - 75th percentile (Inner 50%)')
+    plt.fill_between(time_index, p5, p95, color='skyblue', alpha=0.15, label='5th - 95th percentile (Outer 90%)')
+    
+    # Overlay a few individual paths (e.g. 5 paths) to show individual trajectories
+    for i in range(min(5, paths.shape[1])):
+        plt.plot(time_index, paths[:, i], alpha=0.4, linestyle=':', linewidth=1.5, label='Sample Path' if i == 0 else "")
+        
+    plt.title('Portfolio Cumulative Value Simulation Paths (30-Day Projection)', fontsize=14, fontweight='bold', pad=15)
+    plt.xlabel('Trading Days', fontsize=12)
+    plt.ylabel('Portfolio Value ($)', fontsize=12)
+    plt.gca().yaxis.set_major_formatter(plt.FuncFormatter(lambda x, loc: "{:,}".format(int(x))))
+    plt.grid(True, alpha=0.3, linestyle=':')
+    plt.legend(loc='upper left', fontsize=10)
+    plt.tight_layout()
+    
+    if save_path:
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        plt.savefig(save_path, dpi=300)
+        plt.close()
+        print(f"Portfolio fan chart plot saved to {save_path}")
+    else:
+        plt.show()
+
+
 
 
